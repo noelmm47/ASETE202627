@@ -1,58 +1,69 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Repos;
 
 use App\Classes\DVD;
-
 use App\Classes\Libro;
-
 use App\Classes\MaterialBiblioteca;
-
 use App\Classes\Revista;
-
 use App\Exceptions\MaterialNoEncontradoException;
-
-use App\Exceptions\LimitePrestamosException;
+use App\Models\Material;
+use App\Models\Prestamo;
+use RuntimeException;
 
 class MaterialRepo
 {
     public function findAll(): array
     {
-        $stmt = db()->query('SELECT * FROM materiales ORDER BY tipo, titulo');
+        // Antes: db()->query('SELECT * FROM materiales ORDER BY tipo, titulo')
         $materiales = [];
-        foreach ($stmt->fetchAll() as $fila) {
-            //error_log(print_r($fila['tipo']));
-            //echo "<script>console.log('Tipo de la fila: " . $fila['tipo'] . "' );</script>";
-            $materiales[] = $this->hidratar($fila);
+
+        foreach (Material::orderBy('tipo')->orderBy('titulo')->get() as $fila) {
+            $materiales[] = $this->hidratar($fila->toArray());
         }
+
         return $materiales;
     }
 
     public function findById(int $id): MaterialBiblioteca
     {
-        $stmt = db()->prepare('SELECT * FROM materiales WHERE id = ?');
-        $stmt->execute([$id]);
-        $fila = $stmt->fetch();
+        // Antes: db()->prepare(...) + if ($fila === false) throw ...
+        $fila = Material::find($id);
 
-        if ($fila === false) {
-            //echo "<script>console.log(" . print_r($fila) . ");</script>";
+        if ($fila === null) {
             throw new MaterialNoEncontradoException($id);
         }
 
-        return $this->hidratar($fila);
+        return $this->hidratar($fila->toArray());
+    }
+
+    public function setDisponible(int $id, bool $disponible): void
+    {
+        // Antes: UPDATE materiales SET disponible = ? WHERE id = ?
+        Material::where('id', $id)->update(['disponible' => $disponible]);
+    }
+
+    public function registrarPrestamo(int $materialId, int $usuarioId): void
+    {
+        // Antes: INSERT INTO prestamos (material_id, usuario_id) VALUES (?, ?)
+        Prestamo::create([
+            'material_id' => $materialId,
+            'usuario_id'  => $usuarioId,
+        ]);
     }
 
     /**
-     * Convierte una fila de BBDD en el objeto PHP correcto.
-     * También hidrata la fecha de creación desde 'creado_en'.
+     * ESTE MÉTODO NO CAMBIA. Sigue siendo tu `match` sobre la columna `tipo`:
+     * la fila la trae Eloquent, el objeto lo sigue construyendo tu código.
      */
     private function hidratar(array $fila): MaterialBiblioteca
     {
         $material = match ($fila['tipo']) {
             'libro'   => new Libro(
                 $fila['titulo'], $fila['autor'], (int)$fila['anio'],
-                $fila['isbn'] ?? '', "", (bool)$fila['disponible'], (int)$fila['id']
+                $fila['isbn'] ?? '', $fila['editorial'] ?? '', (bool)$fila['disponible'], (int)$fila['id']
             ),
             'revista' => new Revista(
                 $fila['titulo'], $fila['autor'], (int)$fila['anio'],
@@ -68,13 +79,7 @@ class MaterialRepo
         return $material;
     }
 
-    public function setDisponible(int $id, bool $disponible): void
-    {
-        $stmt = db()->prepare('UPDATE materiales SET disponible = ? WHERE id = ?');
-        $stmt->execute([$disponible ? 1 : 0, $id]);
-    }
-
-    public function registrarPrestamo(int $materialId, int $usuarioId): void
+    /*public function registrarPrestamo(int $materialId, int $usuarioId): void
     {
         $stmt = db()->prepare(
             'INSERT INTO prestamos (material_id, usuario_id) VALUES (?, ?)'
@@ -213,5 +218,5 @@ class MaterialRepo
         if($ret)
             return $ret['material_id'] === $id_material;
         return false;
-    }
+    }*/
 }

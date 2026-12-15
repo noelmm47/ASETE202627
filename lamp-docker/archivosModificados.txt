@@ -1,0 +1,7 @@
+Se modificó:
+	-/src/public/index.php
+	-/src/app/Repos/MaterialRepo.php
+
+Se creó:
+	-/src/app/Classes/Enciclopedia.php
+	-/src/public/pokedex_noelmm47.php

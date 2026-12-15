@@ -39,6 +39,7 @@ require __DIR__ . '/../app/Includes/header.php';
   <dt>Estado</dt><dd><?= $material->isDisponible() ? 'Disponible' : 'Prestado' ?></dd>
 </dl>
 
+
 <?php //if ($material->isDisponible()): ?>
   <form method="POST" action="prestar.php"> <!-- FORM Prestar -->
     <input type="hidden" name="material_id" value="<?= $material->getId() ?>">

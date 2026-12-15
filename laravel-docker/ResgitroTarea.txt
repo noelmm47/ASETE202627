@@ -1,1 +1,4 @@
-Voy por Act 3.2. -> Copiar tu dominio -> Justo después de jecutar el comando que indica a autoloader las clases que utilizar.
+Voy por Act 3.2. -> La prueba final
+
+He cambiado index.php comentando un use de Bootstrap porque se usaba otra vez justo después, cambiando el manejador de excepciones de Laravel a un error de
+Class "Illuminate\Foundation\Application" not found in /var/www/html/bootstrap/app.php:7 Stack trace: #0 /var/www/html/public/index.php(18): require_once() #1 {main} thrown in /var/www/html/bootstrap/app.php on line 7

@@ -216,4 +216,18 @@ class MaterialRepo
             return $ret['material_id'] === $id_material;
         return false;
     }
+
+    /** RF1 Visualización del prestatario en el listado de materiales */
+    public function getPrestatario(int $id_material): string
+    {
+        $smtm=  db() -> prepare('SELECT usuario_id FROM prestamos WHERE material_id = ?');
+        $smtm -> execute([$id_material]);
+        $ret= $smtm -> fetch();
+        
+        echo "<script>console.log(" . print_r($ret) . ")</script>";
+
+        if($ret)
+            return $ret['usuario_id'];
+        return '';
+    }
 }
